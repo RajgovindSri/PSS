@@ -1,0 +1,349 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Passenger Service System</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+<style>
+:root{
+  --bg: #f5f7fb;
+  --text: #0c1a2a;
+  --muted: #5b6b7b;
+  --primary: #0A64D2;
+  --success: #1E8E3E;
+  --danger: #D22D2D;
+  --card: #ffffff;
+  --radius: 12px;
+  --shadow: 0 10px 28px rgba(20,40,80,.14);
+  --shadow-strong: 0 16px 40px rgba(20,40,80,.18);
+}
+
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--text)}
+.hidden{display:none}
+
+/* ===== TOP BAR (inline SVG airplane) ===== */
+header{
+  background: linear-gradient(90deg, #0b3a97, #0A64D2);
+  color:#fff; padding:10px 16px; display:flex; align-items:center; gap:10px;
+}
+header .glyph{ width:26px; height:26px; border-radius:99px; border:1px solid rgba(255,255,255,.45); background: rgba(255,255,255,.18); display:grid; place-items:center }
+header .glyph svg{ width:16px; height:16px; fill:#fff }
+
+/* ===== HERO (relative path for GitHub Pages) ===== */
+.hero{
+  position:relative; min-height:360px;
+  background: url("airbg.png") center/cover no-repeat;
+}
+.hero::before{
+  content:""; position:absolute; inset:0;
+  background: linear-gradient(180deg,
+    rgba(7,24,56,.72) 0%,
+    rgba(7,24,56,.46) 45%,
+    rgba(7,24,56,.18) 80%,
+    rgba(7,24,56,0) 100%);
+}
+.hero-inner{ position:relative; padding:40px 56px 0; color:#fff }
+.hero-title{ margin:0 0 8px; font-size:46px; font-weight:800; letter-spacing:.2px }
+.hero-subtitle{ margin:0; font-size:16px; color:rgba(255,255,255,.92) }
+
+/* ===== KPI cards ===== */
+.metrics{
+  position:relative; display:grid; grid-template-columns:repeat(3,minmax(240px,1fr));
+  gap:24px; padding:24px 56px 56px;
+}
+.card{ background:var(--card); border-radius:var(--radius); box-shadow:var(--shadow-strong); padding:20px 24px }
+.card-value{ font-size:28px; font-weight:800; color:var(--primary); line-height:1 }
+.card-label{ margin-top:6px; font-size:13px; color:var(--muted) }
+
+/* ===== Panel overlap ===== */
+.panel{ margin:-30px 56px 56px }
+
+/* ===== Table (auto headers) ===== */
+.table-card{ background:var(--card); border-radius:14px; box-shadow:var(--shadow); overflow:hidden }
+.table-wrap{ width:100%; overflow-x:auto; }
+table{ width:100%; border-collapse:collapse; }
+thead th{
+  position: sticky; top:0;
+  background:#eef3fa; color:var(--muted);
+  font-weight:600; font-size:14px; text-align:left;
+  padding:16px 18px; border-bottom:1px solid #dfe7f1; z-index:2;
+}
+tbody td{
+  padding:16px 18px; font-size:14px; border-top:1px solid #eef2f7; white-space:nowrap;
+}
+tbody tr:nth-child(even){ background:#fbfdff }
+tbody tr:hover{ background:#f3f8ff }
+
+/* Status chips (used only if a 'Status' column exists) */
+.chip{ display:inline-block; padding:6px 10px; border-radius:999px; font-weight:700; font-size:12px; letter-spacing:.2px }
+.chip--success{ background:#e9f5ec; color:var(--success) }
+.chip--danger{  background:#fdecec; color:var(--danger) }
+.chip--pending{ background:#eef0f3; color:#556270 }
+
+/* Intake card */
+.intake{ max-width:560px; margin:90px auto; background:var(--card); padding:42px; border-radius:var(--radius); box-shadow:var(--shadow-strong) }
+.intake h2{ margin-top:0; color:#0b3a97 }
+.intake p{ color:var(--muted) }
+button{ background:var(--primary); color:#fff; padding:10px 26px; border:none; border-radius:8px; margin-top:18px; font-size:14px; cursor:pointer; box-shadow:0 6px 16px rgba(10,100,210,.24) }
+button:hover{ filter:brightness(1.05) }
+button:disabled{ opacity:.5; cursor:not-allowed }
+
+/* Responsive */
+@media (max-width:900px){
+  .hero-title{ font-size:36px }
+  .metrics{ grid-template-columns:1fr; padding-bottom:36px }
+  .panel{ margin:-24px 20px 36px }
+  .hero-inner{ padding-left:20px; padding-right:20px }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <span class="glyph" aria-hidden="true">
+    <!-- airplane icon -->
+    <svg viewBox="0 0 24 24" role="img" aria-label="Airplane">
+      <path d="M21 16.5l-8-3.2V5.8c0-.9-.7-1.6-1.5-1.6S9 4.9 9 5.8v7.5l-6 2.4v2l6-1.2v3.5l-2 .8v1l3.5-.7 3.5.7v-1l-2-.8v-3.5l9-1.8v-2z"/>
+    </svg>
+  </span>
+</header>
+
+<!-- ===== HERO + KPIs ===== -->
+<section id="pssHero" class="hero hidden">
+  <div class="hero-inner">
+    <h1 class="hero-title">Passenger Service System</h1>
+    <p class="hero-subtitle">Live bookings, flights, and passenger overview</p>
+  </div>
+
+  <div class="metrics">
+    <div class="card"><div class="card-value" id="pnrCount">0</div><div class="card-label">PNRs</div></div>
+    <div class="card"><div class="card-value" id="flightCount">0</div><div class="card-label">Flights</div></div>
+    <div class="card"><div class="card-value" id="passengerCount">0</div><div class="card-label">Passengers</div></div>
+  </div>
+</section>
+
+<!-- ===== Auto‑headers panel ===== -->
+<section id="pssPanel" class="panel hidden">
+  <div class="table-card">
+    <div class="table-wrap">
+      <table>
+        <thead><tr id="pssHeadRow"></tr></thead>
+        <tbody id="pssBody"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Intake ===== -->
+<section id="intakeScreen" class="intake">
+  <h2>Upload Booking Data</h2>
+  <p>Please upload a JSON or CSV file and click <b>Process</b>.</p>
+  <input type="file" id="fileInput" accept=".json,.csv"><br />
+  <button id="processBtn" disabled>Process</button>
+</section>
+
+<script>
+/* ======================================================
+   EXACT-COLUMNS RENDERING (CSV & JSON)
+   - Renders exactly the file's headers.
+   - CSV: delimiter auto-detect, quotes, BOM.
+   - JSON: keys of first object become headers.
+   - KPIs: counts PNR, Flight, Passengers robustly.
+   ====================================================== */
+
+let uploadedFile = null;
+let columns = [];      // exact header labels
+let rows = [];         // rendered rows
+let rawData = [];      // original records (for array fields)
+
+/* Events */
+fileInput.addEventListener("change", e => {
+  uploadedFile = e.target.files[0];
+  processBtn.disabled = !uploadedFile;
+});
+
+processBtn.addEventListener("click", () => {
+  if (!uploadedFile) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const name = uploadedFile.name.toLowerCase();
+      const text = e.target.result.replace(/^\uFEFF/, ""); // strip BOM
+
+      if (name.endsWith(".json")){
+        const res = loadFromJSON(text);
+        columns = res.columns; rows = res.rows; rawData = res.raw;
+      } else {
+        const res = loadFromCSV(text);
+        columns = res.columns; rows = res.rows; rawData = res.raw;
+      }
+
+      intakeScreen.classList.add("hidden");
+      pssHero.classList.remove("hidden");
+      pssPanel.classList.remove("hidden");
+
+      render();
+    } catch (err) {
+      console.error(err);
+      alert("Unable to parse file.\n" + err.message);
+    }
+  };
+  reader.readAsText(uploadedFile);
+});
+
+/* ---------- CSV ---------- */
+function detectDelimiter(sample){
+  const first = sample.split(/\r?\n/).find(l => l.trim().length > 0) || "";
+  const counts = { ",": (first.match(/,/g)||[]).length, ";": (first.match(/;/g)||[]).length, "\t": (first.match(/\t/g)||[]).length };
+  return Object.entries(counts).sort((a,b)=>b[1]-a[1])[0][0] || ",";
+}
+function splitCSV(line, delim){
+  const out = []; let cur="", inQ=false;
+  for (let i=0;i<line.length;i++){
+    const ch=line[i];
+    if (ch === '"'){
+      if (inQ && line[i+1] === '"'){ cur+='"'; i++; } else inQ=!inQ;
+    } else if (!inQ && ch===delim){ out.push(cur); cur=""; }
+    else cur+=ch;
+  }
+  out.push(cur);
+  return out;
+}
+function loadFromCSV(text){
+  text = text.replace(/\r/g,"");
+  const delim = detectDelimiter(text);
+  const lines = text.split("\n").filter(l => l.length>0);
+  if (lines.length === 0) throw new Error("Empty CSV");
+  const headerCells = splitCSV(lines[0], delim).map(h => h.trim());
+  const cols = dedupe(headerCells);
+
+  const raw = [];
+  const rendered = [];
+  for (let i=1;i<lines.length;i++){
+    const colsVals = splitCSV(lines[i], delim);
+    if (colsVals.every(c => !String(c).trim())) continue;
+    const rawObj = {}; const renderObj = {};
+    cols.forEach((label, idx) => {
+      const v = (colsVals[idx] ?? "").trim();
+      rawObj[label] = v; renderObj[label] = v;
+    });
+    raw.push(rawObj); rendered.push(renderObj);
+  }
+  return { columns: cols, rows: rendered, raw };
+}
+
+/* ---------- JSON ---------- */
+function loadFromJSON(text){
+  const data = JSON.parse(text);
+  if (!Array.isArray(data) || data.length === 0){
+    return { columns: [], rows: [], raw: [] };
+  }
+  // Use keys from FIRST object exactly
+  const first = data[0];
+  const cols = dedupe(Object.keys(first));
+
+  const rendered = data.map(rec => {
+    const r = {};
+    cols.forEach(k => {
+      const v = rec[k];
+      if (Array.isArray(v)) {
+        r[k] = (k.toLowerCase() === "passengers")
+          ? v.map(p => (p.name || p.Name || "")).filter(Boolean).join(", ")
+          : v.join(", ");
+      } else if (typeof v === "object" && v !== null) {
+        r[k] = JSON.stringify(v);
+      } else {
+        r[k] = v ?? "";
+      }
+    });
+    return r;
+  });
+
+  return { columns: cols, rows: rendered, raw: data };
+}
+
+/* ---------- Helpers ---------- */
+function dedupe(arr){
+  const seen = new Set(); const out = [];
+  arr.forEach(x=>{
+    let label = x;
+    while (seen.has(label)) label = label + "_";
+    seen.add(label); out.push(label);
+  });
+  return out;
+}
+function findColumn(candidates){
+  const lower = new Map(columns.map(c => [c.toLowerCase(), c]));
+  for (const cand of candidates){
+    const hit = lower.get(cand.toLowerCase());
+    if (hit) return hit;
+  }
+  return null;
+}
+
+/* ---------- Render + KPIs ---------- */
+function render(){
+  // Header
+  const headRow = document.getElementById("pssHeadRow");
+  headRow.innerHTML = "";
+  columns.forEach(label => headRow.insertAdjacentHTML("beforeend", `<th>${label}</th>`));
+
+  // Min width so columns don't collapse
+  const table = headRow.closest("table");
+  table.style.minWidth = `${Math.max(600, columns.length * 150)}px`;
+
+  // Body
+  const body = document.getElementById("pssBody");
+  body.innerHTML = "";
+  rows.forEach(rec => {
+    const tds = columns.map(label => {
+      if (label.toLowerCase() === "status"){
+        const s = String(rec[label]||"").toUpperCase();
+        if (s === "CONFIRMED") return `<td><span class="chip chip--success">CONFIRMED</span></td>`;
+        if (s === "CANCELLED") return `<td><span class="chip chip--danger">CANCELLED</span></td>`;
+        return `<td><span class="chip chip--pending">${rec[label]||""}</span></td>`;
+      }
+      return `<td>${rec[label] ?? ""}</td>`;
+    }).join("");
+    body.insertAdjacentHTML("beforeend", `<tr>${tds}</tr>`);
+  });
+
+  // KPIs
+  const pnrCol = findColumn(["PNR","pnr","Pnr","PNR Id","PNR ID"]);
+  pnrCount.textContent = pnrCol
+    ? new Set(rows.map(r => (r[pnrCol]||"").trim()).filter(Boolean)).size
+    : rows.length;
+
+  const flightCol = findColumn(["Flight","flight","flightNumber","Flight Number","Flight No"]);
+  flightCount.textContent = flightCol
+    ? new Set(rows.map(r => (r[flightCol]||"").trim()).filter(Boolean)).size
+    : 0;
+
+  let totalPassengers = 0;
+  const passengersCol = findColumn(["passengers"]);
+  if (passengersCol && rawData.length){
+    totalPassengers = rawData.reduce((sum, rec, i) => {
+      if (Array.isArray(rec.passengers)) return sum + rec.passengers.length;
+      const cell = rows[i][passengersCol];
+      try {
+        const arr = JSON.parse(cell);
+        return sum + (Array.isArray(arr) ? arr.length : (cell?.trim() ? 1 : 0));
+      } catch {
+        return sum + (cell?.trim() ? cell.split(/\s*,\s*/).filter(Boolean).length : 0);
+      }
+    }, 0);
+  } else {
+    const nameCol = findColumn(["Passenger","Passenger Name","passengerName","Name"]);
+    totalPassengers = nameCol
+      ? rows.reduce((s,r)=> s + ((r[nameCol]||"").trim() ? 1 : 0), 0)
+      : 0;
+  }
+  passengerCount.textContent = totalPassengers;
+}
+</script>
+</body>
+</html>
